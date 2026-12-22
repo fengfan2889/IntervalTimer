@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">分段计时器</string>
+    <string name="notification_channel_timer">计时通知</string>
+    <string name="notification_timer_title">分段计时进行中</string>
+</resources>

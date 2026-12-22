@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- =================================================================== -->
+    <!-- 权限（全量声明；相关组件在对应开发阶段接入后生效）                    -->
+    <!-- =================================================================== -->
+    <!-- 前台服务（Phase 3 计时服务） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- specialUse 类型：无 3 分钟超时限制，支持任意时长后台倒计时（替代 shortService） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- 锁屏全屏提示（Phase 4 段结束确认，经 fullScreenIntent 触发） -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- 显示在其他应用上层：亮屏使用其他 App 时也能弹出全屏提醒页（Android 10+ 后台启动 Activity 豁免） -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 前台服务常驻通知（Phase 3） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 开机自启恢复（Phase 5） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 震动 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 请求忽略电池优化（省电策略豁免，后台长期倒计时用；Phase 5） -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 休息提醒精确节拍调度（Android 12+ 需用户授权精确闹钟；无权限时降级为非精确） -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.IntervalTimer">
+
+        <!-- 配置页（入口） -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 详情页（当前段/剩余时间/继续·停止） -->
+        <activity
+            android:name=".detail.TimerDetailActivity"
+            android:exported="false"
+            android:launchMode="singleTask" />
+
+        <!-- 段结束全屏确认页（可锁屏显示） -->
+        <activity
+            android:name=".segment.SegmentEndActivity"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="true" />
+
+        <!-- 休息提醒全屏强提醒页（可锁屏显示） -->
+        <activity
+            android:name=".reminder.RestReminderActivity"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="false" />
+
+        <!-- 前台计时服务：specialUse 类型（无超时，可长时间后台倒计时） -->
+        <service
+            android:name=".service.TimerForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="interval_countdown_timer" />
+        </service>
+
+        <!-- 休息提醒高可靠模式前台服务（可选） -->
+        <service
+            android:name=".reminder.RestReminderForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="rest_reminder_scheduler" />
+        </service>
+
+        <!-- 休息提醒闹钟/动作接收器 -->
+        <receiver
+            android:name=".reminder.RestReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- 开机恢复运行中的计时 -->
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
